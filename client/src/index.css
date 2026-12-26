@@ -1,1 +1,14 @@
 @import "tailwindcss";
+
+@theme {
+  --color-page: #fff1f0;
+  --color-surface: #ffffff;
+  --color-ink: #3d1414;
+  --color-muted: #7d4a47;
+  --color-accent: #c62828;
+}
+
+body {
+  background-color: var(--color-page);
+  color: var(--color-ink);
+}

@@ -1,9 +1,10 @@
-function FeatureCard({title, description}){
-    return(
-        <article className="rounded-xl border border-white/10 bg-white/5 p-6">
-            <h2 className="text-lg font-semibold text-violet-300">{title}</h2>
-            <p className="mt-2 text-slate-300">{description}</p>
-        </article>
-    )
+function FeatureCard({ title, description }) {
+  return (
+    <article className="rounded-xl border border-accent/15 bg-surface p-6 shadow-sm transition hover:border-accent hover:shadow-md">
+      <h2 className="text-lg font-semibold text-accent">{title}</h2>
+      <p className="mt-2 text-muted">{description}</p>
+    </article>
+  );
 }
+
 export default FeatureCard;
