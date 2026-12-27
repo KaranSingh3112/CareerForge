@@ -12,3 +12,7 @@ body {
   background-color: var(--color-page);
   color: var(--color-ink);
 }
+
+html {
+  scroll-behavior: smooth;
+}

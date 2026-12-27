@@ -3,6 +3,7 @@ import { useState } from "react";
 const links = [
   { label: "Home", href: "#top" },
   { label: "Features", href: "#features" },
+  {label: "How it works", href: "#how-it-works"}
 ];
 
 function Navbar() {

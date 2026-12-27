@@ -1,5 +1,6 @@
 import FeatureCard from "./components/FeatureCard.jsx";
 import Hero from "./components/Hero.jsx";
+import HowItWorks from "./components/HowItWorks.jsx";
 import Navbar from "./components/Navbar.jsx";
 
 const features = [
@@ -19,6 +20,7 @@ function App() {
       <main id="top" className="min-h-screen px-6 py-16">
         <div className="mx-auto max-w-5xl">
           <Hero />
+          <HowItWorks />
 
           <div id="features" className="mt-12 grid gap-6 md:grid-cols-2">
             {features.map((feature) => (
