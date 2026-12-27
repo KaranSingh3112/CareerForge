@@ -1,4 +1,6 @@
+import CalltoActions from "./components/CalltoActions.jsx";
 import FeatureCard from "./components/FeatureCard.jsx";
+import Footer from "./components/Footer.jsx";
 import Hero from "./components/Hero.jsx";
 import HowItWorks from "./components/HowItWorks.jsx";
 import Navbar from "./components/Navbar.jsx";
@@ -31,8 +33,10 @@ function App() {
               />
             ))}
           </div>
+          <CalltoActions />
         </div>
       </main>
+      <Footer />
     </>
   );
 }
