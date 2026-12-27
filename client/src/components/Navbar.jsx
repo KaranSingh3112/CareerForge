@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 
 const links = [
   { label: "Home", href: "#top" },
@@ -40,6 +41,9 @@ function Navbar() {
               </a>
             </li>
           ))}
+          <li>
+            <Link to="/login" className="text-muted hover:text-accent">Log in</Link>
+          </li>
         </ul>
       </nav>
     </header>
