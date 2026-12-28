@@ -12,12 +12,20 @@ function validate(values) {
   if (values.password.length < MIN_PASSWORD_LENGTH) {
     errors.password = `Use at least ${MIN_PASSWORD_LENGTH} characters.`;
   }
+  if (values.confirmPassword !== values.password) {
+    errors.confirmPassword = "Passwords do not match.";
+  }
 
   return errors;
 }
 
 function RegisterPage() {
-  const [values, setValues] = useState({ name: "", email: "", password: "" });
+  const [values, setValues] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
   const [errors, setErrors] = useState({});
   const [isValid, setIsValid] = useState(false);
 
@@ -49,6 +57,9 @@ function RegisterPage() {
           value={values.email} error={errors.email} onChange={handleChange} />
         <FormField label="Password" name="password" type="password" autoComplete="new-password"
           value={values.password} error={errors.password} onChange={handleChange} />
+        <FormField label="Confirm password" name="confirmPassword" type="password"
+          autoComplete="new-password" value={values.confirmPassword}
+          error={errors.confirmPassword} onChange={handleChange} />
 
         <button type="submit" className="mt-6 w-full rounded-lg bg-accent py-3 font-semibold text-white">
           Register
