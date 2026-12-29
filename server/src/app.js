@@ -1,4 +1,6 @@
 import express from "express";
+import authRoutes from "./routes/authRoutes.js"
+import errorHandler from "./middleware/authHandler.js";
 
 const app = express();
 
@@ -12,8 +14,12 @@ app.get("/api/about", (req, res) => {
   res.json({ name: "CareerForge", tagline: "Build your skills. Shape your career." });
 });
 
+app.use("/api/auth", authRoutes)
+
 app.use((req, res) => {
     res.status(404).json({ message: "Route not found" });
 })
+
+app.use(errorHandler);
 
 export default app;
