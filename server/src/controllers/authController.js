@@ -1,5 +1,6 @@
 import argon2 from "argon2"
 import User from "../models/User.js"
+import jwt from "jsonwebtoken";
 
 export async function register(req, res) {
     const {name, email, password} = req.body ?? {};
@@ -22,4 +23,32 @@ export async function register(req, res) {
     res.status(201).json({
         user: {id: user.id, name: user.name, email: user.email},
     })
+}
+
+export async function login(req, res) {
+    const {email, password} = req.body ?? {}
+
+    if(typeof email !== "string" || typeof password !== "string" || password.length > 128){
+        return res.status(400).json({message: "Enter your email and password."});
+    }
+
+    const user = await User.findOne({ email: email.trim().toLowerCase() }).select("+passwordHash");
+    const isMatch = user?.passwordHash ? await argon2.verify(user.passwordHash, password) : false;
+
+    if(!isMatch){
+        return res.status(401).json({message: "Invalid email or password."});
+    }
+
+    const token = jwt.sign({sub: user.id}, process.env.JWT_SECRET,{
+        expiresIn: "1h",
+    })
+
+    res.cookie("session", token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 60 * 60 * 1000,
+    });
+
+    res.json({user: {id: user.id, name: user.name, email: user.email}});
 }
