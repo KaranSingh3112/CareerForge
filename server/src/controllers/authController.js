@@ -52,3 +52,17 @@ export async function login(req, res) {
 
     res.json({user: {id: user.id, name: user.name, email: user.email}});
 }
+
+export function getMe(req, res) {
+  const { id, name, email } = req.user;
+  res.json({ user: { id, name, email } });
+}
+
+export function logout(req, res) {
+  res.clearCookie("session", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+  });
+  res.json({ message: "Logged out." });
+}
