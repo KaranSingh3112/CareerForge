@@ -1,12 +1,15 @@
 import { useState } from "react";
-import { Link } from "react-router";
 import FormField from "../components/FormField.jsx";
 import { loginUSer } from "../services/authService.js";
+import { Link, useNavigate } from "react-router";
+import { useAuth } from "../context/AuthContext.js";
 
 function LoginPage() {
   const [values, setValues] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
+  const navigate = useNavigate();
+  const { setUser } = useAuth();
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -25,7 +28,8 @@ function LoginPage() {
 
     try {
       const { data } = await loginUSer(values);
-      setMessage(`Welcome, ${data.user.name}`)
+      setUser(data.user);
+      navigate("/dashboard");
     } catch (error) {
       setMessage(error.response?.data?.message ?? "Cannot reach the server.");
     }
