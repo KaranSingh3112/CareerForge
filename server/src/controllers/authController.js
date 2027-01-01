@@ -1,6 +1,9 @@
 import argon2 from "argon2"
 import User from "../models/User.js"
-import jwt from "jsonwebtoken";
+import { OAuth2Client } from "google-auth-library";
+import startSession from "../utils/startSession.js";
+
+const googleClient = new OAuth2Client();
 
 export async function register(req, res) {
     const {name, email, password} = req.body ?? {};
@@ -39,18 +42,7 @@ export async function login(req, res) {
         return res.status(401).json({message: "Invalid email or password."});
     }
 
-    const token = jwt.sign({sub: user.id}, process.env.JWT_SECRET,{
-        expiresIn: "1h",
-    })
-
-    res.cookie("session", token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        maxAge: 60 * 60 * 1000,
-    });
-
-    res.json({user: {id: user.id, name: user.name, email: user.email}});
+    startSession(res, user);
 }
 
 export function getMe(req, res) {
@@ -65,4 +57,36 @@ export function logout(req, res) {
     sameSite: "lax",
   });
   res.json({ message: "Logged out." });
+}
+
+export async function googleLogin(req, res) {
+    const {credential} = req.body ?? {};
+    const audience = process.env.GOOGLE_CLIENT_ID;
+    if(!audience) throw new Error("GOOGLE_CLIENT_ID is missing");
+    let payload;
+    try {
+        const ticket = await googleClient.verifyIdToken({ idToken: credential, audience});
+        payload = ticket.getPayload();
+    } catch {
+        return res.status(401).json({ message: "Google sign-in failed."})
+    }
+    const {sub, email, email_verified, name} = payload;
+    if(!email || !email_verified){
+        return res.status(401).json({message: "Google email is not verified."})
+    }
+    let user = await User.findOne({ googleId: sub });
+    if(!user){
+        const existing = await User.findOne({ email: email.toLowerCase() });
+        if (existing){
+            return res.status(409).json({
+                message: "An account with this email exists. Log in with your password"
+            });
+        }
+        user = await User.create({
+            name: (name || email).slice(0,100),
+            email,
+            googleId: sub,
+        });
+    }
+    startSession(res, user);
 }
