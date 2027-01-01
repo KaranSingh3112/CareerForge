@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import FormField from "../components/FormField.jsx";
+import { loginUSer } from "../services/authService.js";
 
 function LoginPage() {
   const [values, setValues] = useState({ email: "", password: "" });
@@ -13,17 +14,20 @@ function LoginPage() {
     setMessage("");
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     const newErrors = {};
     if (!values.email.trim()) newErrors.email = "Enter your email.";
     if (!values.password) newErrors.password = "Enter your password.";
     setErrors(newErrors);
 
-    if (Object.keys(newErrors).length === 0) {
-      setMessage("Form is complete. Login isn't connected yet.");
-    } else {
-      setMessage("");
+    if (Object.keys(newErrors).length > 0) return;
+
+    try {
+      const { data } = await loginUSer(values);
+      setMessage(`Welcome, ${data.user.name}`)
+    } catch (error) {
+      setMessage(error.response?.data?.message ?? "Cannot reach the server.");
     }
   }
 

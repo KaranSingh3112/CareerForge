@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import FormField from "../components/FormField.jsx";
+import { registerUSer } from "../services/authService.js";
 
 const MIN_PASSWORD_LENGTH = 8;
 
@@ -28,6 +29,7 @@ function RegisterPage() {
   });
   const [errors, setErrors] = useState({});
   const [isValid, setIsValid] = useState(false);
+  const navigate = useNavigate();
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -35,11 +37,18 @@ function RegisterPage() {
     setIsValid(false);
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     const newErrors = validate(values);
     setErrors(newErrors);
-    setIsValid(Object.keys(newErrors).length === 0);
+    if (Object.keys(newErrors).length > 0) return;
+    try {
+      const { name, email, password } = values;
+      await registerUSer({ name, email, password });
+      navigate("/login");
+    } catch (error) {
+      setErrors({ form: error.response?.data?.message ?? "Cannot reach the server" });
+    }
   }
 
   return (
@@ -60,6 +69,8 @@ function RegisterPage() {
         <FormField label="Confirm password" name="confirmPassword" type="password"
           autoComplete="new-password" value={values.confirmPassword}
           error={errors.confirmPassword} onChange={handleChange} />
+
+        {errors.form && <p role="alert" className="mt-4 text-accent">{errors.form}</p>}
 
         <button type="submit" className="mt-6 w-full rounded-lg bg-accent py-3 font-semibold text-white">
           Register
