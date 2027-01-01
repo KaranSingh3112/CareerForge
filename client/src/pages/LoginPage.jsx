@@ -3,6 +3,8 @@ import FormField from "../components/FormField.jsx";
 import { loginUSer } from "../services/authService.js";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext.js";
+import GoogleButton from "../components/GoogleButton.jsx";
+
 
 function LoginPage() {
   const [values, setValues] = useState({ email: "", password: "" });
@@ -53,6 +55,7 @@ function LoginPage() {
         <button type="submit" className="mt-6 w-full rounded-lg bg-accent py-3 font-semibold text-white">
           Log in
         </button>
+        <GoogleButton />
 
         {message && <p role="status" className="mt-4">{message}</p>}
 
