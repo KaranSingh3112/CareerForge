@@ -1,8 +1,9 @@
 import express from "express";
 import authRoutes from "./routes/authRoutes.js"
-import errorHandler from "./middleware/authHandler.js";
+import errorHandler from "./middleware/errorHandler.js";
 import checkOrigin from "./middleware/checkOrigin.js";
 import cookieParser from "cookie-parser";
+import resumeRoutes from "./routes/resumeRoutes.js"
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.get("/api/about", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes)
+app.use("/api/resumes", resumeRoutes);
 
 app.use((req, res) => {
     res.status(404).json({ message: "Route not found" });
