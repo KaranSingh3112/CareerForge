@@ -38,11 +38,11 @@ function LoginPage() {
   }
 
   return (
-    <main className="px-6 py-16">
+    <main className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-6 sm:py-16">
       <form
         noValidate
         onSubmit={handleSubmit}
-        className="mx-auto max-w-md rounded-2xl bg-surface p-8 shadow-md"
+        className="w-full max-w-md rounded-2xl bg-surface p-6 shadow-md sm:p-8"
       >
         <h1 className="text-3xl font-bold">Log in</h1>
 

@@ -23,16 +23,28 @@ function GoogleButton() {
     }
 
     function drawButton() {
+      buttonRef.current.replaceChildren();
+      const width = Math.min(buttonRef.current.parentElement.offsetWidth, 400);
+
+      window.google.accounts.id.renderButton(buttonRef.current, {
+        theme: "outline",
+        size: "large",
+        width,
+      });
+    }
+
+    function initializeButton() {
       window.google.accounts.id.initialize({
         client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
         callback: handleCredential,
       });
-      window.google.accounts.id.renderButton(buttonRef.current, {
-        theme: "outline",
-        size: "large",
-        width: 260,
-      });
+      drawButton();
     }
+
+    const buttonObserver = new ResizeObserver(() => {
+      if (window.google?.accounts) drawButton();
+    });
+    buttonObserver.observe(buttonRef.current.parentElement);
 
     let script = document.querySelector(`script[src="${SCRIPT_URL}"]`);
     if (!script) {
@@ -42,15 +54,20 @@ function GoogleButton() {
       document.head.appendChild(script);
     }
 
-    if (window.google?.accounts) drawButton();
-    else script.addEventListener("load", drawButton);
+    if (window.google?.accounts) initializeButton();
+    else script.addEventListener("load", initializeButton);
 
-    return () => script.removeEventListener("load", drawButton);
+    return () => {
+      script.removeEventListener("load", initializeButton);
+      buttonObserver.disconnect();
+    };
   }, [navigate, setUser]);
 
   return (
     <div className="mt-4">
-      <div ref={buttonRef} className="flex justify-center" />
+      <div className="flex min-h-12 w-full justify-center">
+        <div ref={buttonRef} />
+      </div>
       {error && <p role="alert" className="mt-2 text-accent">{error}</p>}
     </div>
   );
